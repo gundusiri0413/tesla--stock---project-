@@ -1,0 +1,184 @@
+From: <Saved by Blink>
+Snapshot-Content-Location: file:///C:/Users/Lavanya/Downloads/Copy%20of%20assignment_full_solution.html
+Subject: Final Assignment: Analyzing Historical Stock/Revenue Data and Building a Dashboard
+Date: Thu, 19 Nov 2026 15:22:53 GMT
+MIME-Version: 1.0
+Content-Type: multipart/related;
+	type="text/html";
+	boundary="----MultipartBoundary--HOMluYccPJs4xOr0gKIN3egPhx3O7reWKjAVOpLnRy----"
+
+
+------MultipartBoundary--HOMluYccPJs4xOr0gKIN3egPhx3O7reWKjAVOpLnRy----
+Content-Type: text/html
+Content-ID: <frame-8E280422C5E6A153E9E388DDCA393021@mhtml.blink>
+Content-Transfer-Encoding: quoted-printable
+Content-Location: file:///C:/Users/Lavanya/Downloads/Copy%20of%20assignment_full_solution.html
+
+<!DOCTYPE html><html lang=3D"en"><head><meta http-equiv=3D"Content-Type" co=
+ntent=3D"text/html; charset=3DUTF-8"><link rel=3D"stylesheet" type=3D"text/=
+css" href=3D"cid:css-d0abd29f-65ce-43f5-b9df-8c44d31ed1c6@mhtml.blink" />
+   =20
+    <title>Final Assignment: Analyzing Historical Stock/Revenue Data and Bu=
+ilding a Dashboard</title>
+   =20
+</head>
+<body>
+    <div class=3D"container">
+        <h1>Final Assignment: Extracting and Visualizing Stock Data</h1>
+       =20
+        <div class=3D"note">
+            <strong>Submission Note:</strong> Notice in Question 1 of your =
+quiz (screenshot 4) that the platform accepts <code>.html</code> or <code>.=
+ipynb</code> files. Below is the complete HTML version containing all 6 exe=
+rcises required for full marks (7 points).
+        </div>
+
+        <h2>Setup &amp; Graphing Function</h2>
+        <pre><code>import yfinance as yf
+import pandas as pd
+import requests
+from bs4 import BeautifulSoup
+import matplotlib.pyplot as plt
+import warnings
+
+warnings.filterwarnings("ignore", category=3DFutureWarning)
+
+def make_graph(stock_data, revenue_data, stock):
+    stock_data_specific =3D stock_data[stock_data.Date &lt;=3D '2021-06-14'=
+]
+    revenue_data_specific =3D revenue_data[revenue_data.Date &lt;=3D '2021-=
+04-30']
+
+    fig, axes =3D plt.subplots(2, 1, figsize=3D(12, 8), sharex=3DTrue)
+
+    # Stock price
+    axes[0].plot(pd.to_datetime(stock_data_specific.Date), stock_data_speci=
+fic.Close.astype("float"), label=3D"Share Price", color=3D"blue")
+    axes[0].set_ylabel("Price ($US)")
+    axes[0].set_title(f"{stock} - Historical Share Price")
+
+    # Revenue
+    axes[1].plot(pd.to_datetime(revenue_data_specific.Date), revenue_data_s=
+pecific.Revenue.astype("float"), label=3D"Revenue", color=3D"green")
+    axes[1].set_ylabel("Revenue ($US Millions)")
+    axes[1].set_xlabel("Date")
+    axes[1].set_title(f"{stock} - Historical Revenue")
+
+    plt.tight_layout()
+    plt.show()</code></pre>
+
+        <h2>Question 1: Use yfinance to Extract Stock Data (Tesla)</h2>
+        <p>Create a ticker object for Tesla (<code>TSLA</code>), extract hi=
+storical data with <code>period=3D"max"</code>, reset the index, and displa=
+y the first 5 rows.</p>
+        <pre><code>tesla =3D yf.Ticker("TSLA")
+tesla_data =3D tesla.history(period=3D"max")
+tesla_data.reset_index(inplace=3DTrue)
+tesla_data.head()</code></pre>
+
+        <h2>Question 2: Use Webscraping to Extract Tesla Revenue Data</h2>
+        <p>Download the Tesla revenue webpage, parse with BeautifulSoup, ex=
+tract the quarterly revenue table into <code>tesla_revenue</code>, clean th=
+e <code>Revenue</code> column, and display the last 5 rows.</p>
+        <pre><code>url =3D "https://cf-courses-data.s3.us.cloud-object-stor=
+age.appdomain.cloud/IBMDeveloperSkillsNetwork-PY0220EN-SkillsNetwork/labs/p=
+roject/revenue.htm"
+html_data =3D requests.get(url).text
+soup =3D BeautifulSoup(html_data, 'html.parser')
+
+tesla_revenue =3D pd.DataFrame(columns=3D["Date", "Revenue"])
+for row in soup.find_all("tbody")[1].find_all("tr"):
+    col =3D row.find_all("td")
+    date =3D col[0].text
+    revenue =3D col[1].text
+    tesla_revenue =3D pd.concat([tesla_revenue, pd.DataFrame({"Date": [date=
+], "Revenue": [revenue]})], ignore_index=3DTrue)
+
+tesla_revenue["Revenue"] =3D tesla_revenue['Revenue'].str.replace(',|\$', "=
+", regex=3DTrue)
+tesla_revenue.dropna(inplace=3DTrue)
+tesla_revenue =3D tesla_revenue[tesla_revenue['Revenue'] !=3D ""]
+tesla_revenue.tail()</code></pre>
+
+        <h2>Question 3: Use yfinance to Extract Stock Data (GameStop)</h2>
+        <p>Create a ticker object for GameStop (<code>GME</code>), extract =
+historical data with <code>period=3D"max"</code>, reset the index, and disp=
+lay the first 5 rows.</p>
+        <pre><code>gme =3D yf.Ticker("GME")
+gme_data =3D gme.history(period=3D"max")
+gme_data.reset_index(inplace=3DTrue)
+gme_data.head()</code></pre>
+
+        <h2>Question 4: Use Webscraping to Extract GME Revenue Data</h2>
+        <p>Download the GameStop revenue webpage, parse with BeautifulSoup,=
+ extract the quarterly revenue table into <code>gme_revenue</code>, clean t=
+he <code>Revenue</code> column, and display the last 5 rows.</p>
+        <pre><code>url_gme =3D "https://cf-courses-data.s3.us.cloud-object-=
+storage.appdomain.cloud/IBMDeveloperSkillsNetwork-PY0220EN-SkillsNetwork/la=
+bs/project/stock.html"
+html_data_2 =3D requests.get(url_gme).text
+soup_gme =3D BeautifulSoup(html_data_2, 'html.parser')
+
+gme_revenue =3D pd.DataFrame(columns=3D["Date", "Revenue"])
+for row in soup_gme.find_all("tbody")[1].find_all("tr"):
+    col =3D row.find_all("td")
+    date =3D col[0].text
+    revenue =3D col[1].text
+    gme_revenue =3D pd.concat([gme_revenue, pd.DataFrame({"Date": [date], "=
+Revenue": [revenue]})], ignore_index=3DTrue)
+
+gme_revenue["Revenue"] =3D gme_revenue['Revenue'].str.replace(',|\$', "", r=
+egex=3DTrue)
+gme_revenue.dropna(inplace=3DTrue)
+gme_revenue =3D gme_revenue[gme_revenue['Revenue'] !=3D ""]
+gme_revenue.tail()</code></pre>
+
+        <h2>Question 5: Plot Tesla Stock Graph</h2>
+        <p>Use <code>make_graph</code> to plot Tesla's historical share pri=
+ce and revenue up to June 2021.</p>
+        <pre><code>make_graph(tesla_data, tesla_revenue, 'Tesla')</code></p=
+re>
+
+        <h2>Question 6: Plot GameStop Stock Graph</h2>
+        <p>Use <code>make_graph</code> to plot GameStop's historical share =
+price and revenue up to June 2021.</p>
+        <pre><code>make_graph(gme_data, gme_revenue, 'GameStop')</code></pr=
+e>
+    </div>
+
+
+</body></html>
+------MultipartBoundary--HOMluYccPJs4xOr0gKIN3egPhx3O7reWKjAVOpLnRy----
+Content-Type: text/css
+Content-Transfer-Encoding: quoted-printable
+Content-Location: cid:css-d0abd29f-65ce-43f5-b9df-8c44d31ed1c6@mhtml.blink
+
+@charset "utf-8";
+
+body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; colo=
+r: rgb(51, 51, 51); background-color: rgb(244, 247, 246); }
+
+.container { max-width: 900px; margin: auto; background: rgb(255, 255, 255)=
+; padding: 35px; border-radius: 8px; box-shadow: rgba(0, 0, 0, 0.08) 0px 2p=
+x 12px; }
+
+h1 { color: rgb(15, 98, 254); border-bottom: 2px solid rgb(224, 224, 224); =
+padding-bottom: 10px; }
+
+h2 { color: rgb(22, 22, 22); margin-top: 30px; background: rgb(237, 245, 25=
+5); padding: 10px 15px; border-left: 4px solid rgb(15, 98, 254); border-rad=
+ius: 4px; }
+
+p { margin: 12px 0px; }
+
+pre { background: rgb(38, 38, 38); color: rgb(244, 244, 244); padding: 16px=
+; border-radius: 6px; overflow-x: auto; font-size: 14px; }
+
+code { font-family: Consolas, Monaco, monospace; background: rgb(232, 232, =
+232); color: rgb(218, 30, 40); padding: 2px 5px; border-radius: 3px; }
+
+pre code { background: none; color: inherit; padding: 0px; }
+
+.note { background: rgb(255, 248, 225); border-left: 4px solid rgb(255, 179=
+, 0); padding: 12px 16px; margin: 20px 0px; border-radius: 4px; }
+------MultipartBoundary--HOMluYccPJs4xOr0gKIN3egPhx3O7reWKjAVOpLnRy------
